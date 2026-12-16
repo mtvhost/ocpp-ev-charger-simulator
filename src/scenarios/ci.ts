@@ -199,7 +199,7 @@ async function main() {
       remoteId = started._id ?? started.transaction?._id ?? started.data?._id ?? '';
       await waitFor('StartTransaction no simulador', async () => (await connectorState()).transactionId !== null);
       if (!remoteId) {
-        const list = await api('GET', `/transactions?chargerId=${CHARGER_DB_ID}&limit=1&sortBy=startedAt&sortOrder=desc`);
+        const list = await api('GET', `/transactions?chargerId=${CHARGER_DB_ID}&environment=all&limit=1&sortBy=startedAt&sortOrder=desc`);
         remoteId = list.items?.[0]?._id ?? '';
       }
       if (!remoteId) throw new Error('não foi possível identificar a transação criada');
@@ -245,7 +245,7 @@ async function main() {
       await sim(`/start/${CONNECTOR}?idTag=${LOCAL_ID_TAG}`);
       await waitFor('StartTransaction local no simulador', async () => (await connectorState()).transactionId !== null);
       localId = await waitFor('sessão local na API', async () => {
-        const list = await api('GET', `/transactions?chargerId=${CHARGER_DB_ID}&limit=5&sortBy=startedAt&sortOrder=desc`);
+        const list = await api('GET', `/transactions?chargerId=${CHARGER_DB_ID}&environment=all&limit=5&sortBy=startedAt&sortOrder=desc`);
         const hit = (list.items ?? []).find((t: any) => t.rfidTag === LOCAL_ID_TAG && t.status === 'IN_PROGRESS');
         return hit?._id ?? null;
       });
